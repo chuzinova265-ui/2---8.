@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Таблица умножения на 8</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Comic Neue', cursive, 'Comic Sans MS', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .star {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0;
+            animation: twinkle 3s infinite ease-in-out;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0; transform: translateY(0) rotate(0deg); }
+            50% { opacity: 1; transform: translateY(-100px) rotate(180deg); }
+            100% { opacity: 0; transform: translateY(-200px) rotate(360deg); }
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header {
+            margin-bottom: 25px;
+            color: #2c3e50;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(45deg, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .score-container {
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            border-radius: 20px;
+            padding: 15px 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+            border: 3px solid #2c3e50;
+        }
+        
+        .score-icon {
+            font-size: 2rem;
+        }
+        
+        .score-value {
+            font-size: 2.2rem;
+            color: #e74c3c;
+        }
+        
+        .card {
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 100px;
+            height: 100px;
+            background: url('image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="50" font-size="80" text-anchor="middle" fill="%232ecc71" opacity="0.1">✨</text></svg>');
+            background-size: contain;
+        }
+        
+        .example {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 20px 0;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .answer-placeholder {
+            display: inline-block;
+            min-width: 80px;
+            text-align: center;
+            border-bottom: 4px dashed #3498db;
+            margin: 0 10px;
+        }
+        
+        .correct-answer {
+            color: #27ae60 !important;
+            font-size: 4.2rem !important;
+            font-weight: bold;
+            border: none !important;
+            animation: pop 0.5s ease-out;
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .option-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 15px 25px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 100px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            font-family: inherit;
+        }
+        
+        .option-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .option-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+        
+        .option-btn.incorrect {
+            background: #e74c3c;
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .option-btn.hint {
+            background: #f1c40f;
+        }
+        
+        .feedback {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 40px;
+            color: #e74c3c;
+        }
+        
+        .next-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .next-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .result-screen {
+            display: none;
+            padding: 30px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .result-title {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .result-text-main {
+            font-size: 2.2rem;
+            margin: 10px 0;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        
+        .result-text-details {
+            font-size: 2rem;
+            margin: 5px 0;
+            color: #2c3e50;
+        }
+        
+        .restart-btn {
+            background: #9b59b6;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .progress {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .score-container {
+                font-size: 1.4rem;
+                padding: 10px 20px;
+            }
+            
+            .score-value {
+                font-size: 1.8rem;
+            }
+            
+            .example {
+                font-size: 2.8rem;
+            }
+            
+            .option-btn {
+                font-size: 1.6rem;
+                padding: 12px 20px;
+            }
+            
+            .feedback {
+                font-size: 1.8rem;
+            }
+            
+            .next-btn, .restart-btn {
+                font-size: 1.6rem;
+                padding: 12px 30px;
+            }
+            
+            .result-title {
+                font-size: 2.8rem;
+            }
+            
+            .result-text-main {
+                font-size: 1.8rem;
+            }
+            
+            .result-text-details {
+                font-size: 1.6rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .score-container {
+                font-size: 1.2rem;
+                padding: 8px 15px;
+            }
+            
+            .score-value {
+                font-size: 1.5rem;
+            }
+            
+            .example {
+                font-size: 2.2rem;
+            }
+            
+            .option-btn {
+                font-size: 1.4rem;
+                padding: 10px 15px;
+                min-width: 80px;
+            }
+            
+            .feedback {
+                font-size: 1.5rem;
+            }
+            
+            .next-btn, .restart-btn {
+                font-size: 1.4rem;
+                padding: 10px 25px;
+            }
+            
+            .result-title {
+                font-size: 2.2rem;
+            }
+            
+            .result-text-main {
+                font-size: 1.5rem;
+            }
+            
+            .result-text-details {
+                font-size: 1.4rem;
+            }
+            
+            .progress {
+                font-size: 1.3rem;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .score-container {
+                font-size: 1rem;
+                padding: 6px 12px;
+            }
+            
+            .score-value {
+                font-size: 1.3rem;
+            }
+            
+            .example {
+                font-size: 1.8rem;
+            }
+            
+            .option-btn {
+                font-size: 1.2rem;
+                padding: 8px 12px;
+            }
+            
+            .feedback {
+                font-size: 1.3rem;
+            }
+            
+            .next-btn, .restart-btn {
+                font-size: 1.2rem;
+                padding: 8px 20px;
+            }
+            
+            .result-title {
+                font-size: 1.8rem;
+            }
+            
+            .result-text-main {
+                font-size: 1.3rem;
+            }
+            
+            .result-text-details {
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (orientation: landscape) and (max-height: 500px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .example {
+                font-size: 2rem;
+            }
+            
+            .option-btn {
+                font-size: 1.3rem;
+                padding: 8px 15px;
+            }
+            
+            .score-container {
+                font-size: 1.1rem;
+                padding: 8px 15px;
+            }
+            
+            .score-value {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars-container" id="starsContainer"></div>
+    
+    <div class="container">
+        <div class="header">
+            <span>📖</span>
+            <h1>Таблица умножения на 8</h1>
+            <span>✨</span>
+        </div>
+        
+        <div class="score-container">
+            <span class="score-icon">⭐</span>
+            <span>Верных ответов: </span>
+            <span class="score-value" id="scoreValue">0</span>
+            <span> из 21</span>
+        </div>
+        
+        <div class="progress" id="progress">Пример 1 из 21</div>
+        
+        <div class="card" id="gameCard">
+            <div class="example" id="example">8 × 7 = ?</div>
+            <div class="options" id="options">
+                <!-- Кнопки с ответами будут добавлены здесь -->
+            </div>
+            <div class="feedback" id="feedback"></div>
+            <button class="next-btn" id="nextBtn" style="display: none;">Следующий пример</button>
+        </div>
+        
+        <div class="result-screen" id="resultScreen">
+            <div class="result-title" id="resultTitle">Отлично! 👑</div>
+            <div class="result-text-main" id="resultTextMain">Твой результат:</div>
+            <div class="result-text-details" id="resultTextDetails">верных 0 примеров из 21</div>
+            <button class="restart-btn" id="restartBtn">Начать заново</button>
+        </div>
+    </div>
+
+    <script>
+        // Данные для карточек
+        const multiplicationCards = [
+            { example: "0 × 8", correct: 0, wrong: [8, 80] },
+            { example: "8 × 0", correct: 0, wrong: [80, 8] },
+            { example: "1 × 8", correct: 8, wrong: [1, 9] },
+            { example: "8 × 1", correct: 8, wrong: [1, 18] },
+            { example: "2 × 8", correct: 16, wrong: [14, 12] },
+            { example: "8 × 2", correct: 16, wrong: [10, 18] },
+            { example: "3 × 8", correct: 24, wrong: [21, 25] },
+            { example: "8 × 3", correct: 24, wrong: [20, 27] },
+            { example: "4 × 8", correct: 32, wrong: [30, 28] },
+            { example: "8 × 4", correct: 32, wrong: [35, 23] },
+            { example: "5 × 8", correct: 40, wrong: [35, 30] },
+            { example: "8 × 5", correct: 40, wrong: [36, 42] },
+            { example: "6 × 8", correct: 48, wrong: [42, 45] },
+            { example: "8 × 6", correct: 48, wrong: [38, 47] },
+            { example: "7 × 8", correct: 56, wrong: [54, 65] },
+            { example: "8 × 7", correct: 56, wrong: [55, 46] },
+            { example: "8 × 8", correct: 64, wrong: [56, 72] },
+            { example: "9 × 8", correct: 72, wrong: [71, 64] },
+            { example: "8 × 9", correct: 72, wrong: [62, 74] },
+            { example: "10 × 8", correct: 80, wrong: [0, 10] },
+            { example: "8 × 10", correct: 80, wrong: [18, 8] }
+        ];
+        
+        // Глобальные переменные
+        let currentCardIndex = 0;
+        let correctFirstTry = 0;
+        let attempts = 0;
+        let shuffledCards = [];
+        
+        // DOM элементы
+        const gameCard = document.getElementById('gameCard');
+        const exampleEl = document.getElementById('example');
+        const optionsEl = document.getElementById('options');
+        const feedbackEl = document.getElementById('feedback');
+        const nextBtn = document.getElementById('nextBtn');
+        const resultScreen = document.getElementById('resultScreen');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultTextMain = document.getElementById('resultTextMain');
+        const resultTextDetails = document.getElementById('resultTextDetails');
+        const restartBtn = document.getElementById('restartBtn');
+        const progressEl = document.getElementById('progress');
+        const scoreValueEl = document.getElementById('scoreValue');
+        const starsContainer = document.getElementById('starsContainer');
+        
+        // Инициализация игры
+        function initGame() {
+            // Перемешиваем карточки
+            shuffledCards = [...multiplicationCards].sort(() => Math.random() - 0.5);
+            
+            // Убираем повторяющиеся примеры подряд
+            for (let i = 1; i < shuffledCards.length; i++) {
+                if (shuffledCards[i].example === shuffledCards[i-1].example) {
+                    // Находим другую карточку и меняем местами
+                    for (let j = i+1; j < shuffledCards.length; j++) {
+                        if (shuffledCards[j].example !== shuffledCards[i].example) {
+                            [shuffledCards[i], shuffledCards[j]] = [shuffledCards[j], shuffledCards[i]];
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            currentCardIndex = 0;
+            correctFirstTry = 0;
+            scoreValueEl.textContent = correctFirstTry;
+            showCard();
+            updateProgress();
+        }
+        
+        // Отображение текущей карточки
+        function showCard() {
+            const card = shuffledCards[currentCardIndex];
+            exampleEl.innerHTML = `${card.example} = <span class="answer-placeholder">?</span>`;
+            feedbackEl.textContent = '';
+            nextBtn.style.display = 'none';
+            attempts = 0;
+            
+            // Создаем массив ответов
+            const answers = [
+                { value: card.correct, correct: true },
+                { value: card.wrong[0], correct: false },
+                { value: card.wrong[1], correct: false }
+            ];
+            
+            // Перемешиваем ответы
+            answers.sort(() => Math.random() - 0.5);
+            
+            // Очищаем предыдущие кнопки
+            optionsEl.innerHTML = '';
+            
+            // Создаем кнопки
+            answers.forEach(answer => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = answer.value;
+                btn.dataset.correct = answer.correct;
+                btn.addEventListener('click', () => handleAnswerClick(btn, card));
+                optionsEl.appendChild(btn);
+            });
+            
+            // Показываем игровую карточку
+            gameCard.style.display = 'block';
+            resultScreen.style.display = 'none';
+        }
+        
+        // Обработка клика по ответу
+        function handleAnswerClick(button, card) {
+            attempts++;
+            
+            if (button.dataset.correct === 'true') {
+                // Правильный ответ
+                if (attempts === 1) {
+                    correctFirstTry++;
+                    scoreValueEl.textContent = correctFirstTry;
+                }
+                
+                // Обновляем пример
+                exampleEl.innerHTML = `${card.example} = <span class="correct-answer">${card.correct}</span>`;
+                
+                // Скрываем все кнопки
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.style.display = 'none';
+                });
+                
+                feedbackEl.textContent = 'Запомни!';
+                feedbackEl.style.color = '#27ae60';
+                
+                // Показываем кнопку "Следующий пример"
+                nextBtn.style.display = 'block';
+            } else {
+                // Неправильный ответ
+                button.classList.add('incorrect');
+                feedbackEl.textContent = 'Подумай!';
+                
+                // Если вторая попытка
+                if (attempts >= 2) {
+                    // Находим правильную кнопку и выделяем ее
+                    const correctBtn = Array.from(document.querySelectorAll('.option-btn'))
+                        .find(btn => btn.dataset.correct === 'true');
+                    
+                    if (correctBtn) {
+                        correctBtn.classList.add('hint');
+                        feedbackEl.textContent = 'Запомни!';
+                        feedbackEl.style.color = '#e74c3c';
+                        
+                        // Блокируем дальнейшие клики
+                        document.querySelectorAll('.option-btn').forEach(btn => {
+                            btn.disabled = true;
+                        });
+                        
+                        // Через 2 секунды показываем следующий пример
+                        setTimeout(() => {
+                            exampleEl.innerHTML = `${card.example} = <span class="correct-answer">${card.correct}</span>`;
+                            document.querySelectorAll('.option-btn').forEach(btn => {
+                                btn.style.display = 'none';
+                            });
+                            nextBtn.style.display = 'block';
+                        }, 2000);
+                    }
+                }
+            }
+        }
+        
+        // Обновление прогресса
+        function updateProgress() {
+            progressEl.textContent = `Пример ${currentCardIndex + 1} из ${shuffledCards.length}`;
+        }
+        
+        // Переход к следующей карточке
+        function nextCard() {
+            currentCardIndex++;
+            
+            if (currentCardIndex < shuffledCards.length) {
+                showCard();
+                updateProgress();
+            } else {
+                showResult();
+            }
+        }
+        
+        // Показ результата
+        function showResult() {
+            gameCard.style.display = 'none';
+            resultScreen.style.display = 'block';
+            
+            let title = '';
+            if (correctFirstTry === 21) {
+                title = 'Отлично! 👑';
+            } else if (correctFirstTry >= 17) {
+                title = 'Хорошо! ✨';
+            } else if (correctFirstTry >= 12) {
+                title = 'Надо ещё подучить! 📚';
+            } else {
+                title = 'Не ленись, выучи! 💪';
+            }
+            
+            resultTitle.textContent = title;
+            resultTextMain.textContent = 'Твой результат:';
+            resultTextDetails.textContent = `верных ${correctFirstTry} примеров из 21`;
+            
+            // Создаем звездочки
+            createStars();
+        }
+        
+        // Создание анимированных звездочек
+        function createStars() {
+            starsContainer.innerHTML = '';
+            const starEmojis = ['✨', '🌟', '⭐', '💫', '☄️'];
+            
+            for (let i = 0; i < 80; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.textContent = starEmojis[Math.floor(Math.random() * starEmojis.length)];
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.fontSize = `${Math.random() * 25 + 10}px`;
+                star.style.animationDelay = `${Math.random() * 5}s`;
+                star.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                star.style.color = `hsl(${Math.random() * 360}, 70%, 60%)`;
+                star.style.zIndex = '-1';
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // Обработчики событий
+        nextBtn.addEventListener('click', nextCard);
+        restartBtn.addEventListener('click', initGame);
+        
+        // Инициализация игры при загрузке
+        window.addEventListener('DOMContentLoaded', () => {
+            initGame();
+        });
+    </script>
+</body>
+</html>
